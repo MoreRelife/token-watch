@@ -1,0 +1,35 @@
+<Window x:Class="TokenWatch.BadgeWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:tw="clr-namespace:TokenWatch"
+ Style="{StaticResource Shell}" Title="双核余量" Width="284" Height="74" Topmost="True" ShowInTaskbar="False" ShowActivated="False"
+ MouseLeftButtonDown="Down" MouseMove="Move" MouseLeftButtonUp="Up">
+ <Border CornerRadius="22" Background="{StaticResource Night}" BorderBrush="{StaticResource NightEdge}" BorderThickness="1">
+  <Grid Margin="16,7,14,7">
+   <Grid.RowDefinitions><RowDefinition/><RowDefinition x:Name="SecondLane"/></Grid.RowDefinitions>
+   <Grid>
+    <Ellipse Width="6" Height="6" Fill="{StaticResource Lime}" HorizontalAlignment="Left" Margin="0,0,0,3"/>
+    <TextBlock Text="GPT" Foreground="{StaticResource Lime}" FontSize="11.5" FontWeight="SemiBold" Margin="12,0,0,4" VerticalAlignment="Center"/>
+    <Grid Margin="44,0,16,4" VerticalAlignment="Center">
+     <TextBlock x:Name="GptLine" Foreground="White" FontSize="11.5" FontWeight="Medium" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+    </Grid>
+    <tw:Meter x:Name="GptBar" Height="3" Margin="44,0,16,1" VerticalAlignment="Bottom" Fill="{StaticResource Lime}" Track="{StaticResource NightTrack}"/>
+   </Grid>
+   <Grid Grid.Row="1" x:Name="GemRow">
+    <Ellipse Width="6" Height="6" Fill="{StaticResource Azure}" HorizontalAlignment="Left" Margin="0,0,0,1"/>
+    <TextBlock Text="GEM" Foreground="{StaticResource Azure}" FontSize="11.5" FontWeight="SemiBold" Margin="12,1,0,3" VerticalAlignment="Center"/>
+    <Grid Margin="44,0,16,4" VerticalAlignment="Center">
+     <TextBlock x:Name="GemLine" Foreground="White" FontSize="11.5" FontWeight="Medium" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+    </Grid>
+    <tw:Meter x:Name="GemBar" Height="3" Margin="44,0,16,0" VerticalAlignment="Bottom" Fill="{StaticResource Azure}" Track="{StaticResource NightTrack}"/>
+   </Grid>
+   <Button Content="×" FontSize="15" Width="20" Height="20" Margin="0,-3,-8,0" VerticalAlignment="Top" HorizontalAlignment="Right"
+           Foreground="#CCFFFFFF" Padding="0" Click="Unpin" ToolTip="取消固定">
+    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+     <Setter Property="Opacity" Value="0"/>
+     <Style.Triggers><DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+      <Setter Property="Opacity" Value="1"/>
+     </DataTrigger></Style.Triggers>
+    </Style></Button.Style>
+   </Button>
+  </Grid>
+ </Border>
+</Window>

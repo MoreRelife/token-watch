@@ -1,0 +1,303 @@
+<Window x:Class="TokenWatch.DashboardWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:tw="clr-namespace:TokenWatch"
+ Style="{StaticResource Shell}" Title="Codex 用量助手" Width="840" Height="740"
+ WindowStartupLocation="CenterScreen" Closing="ClosingPanel">
+ <Border x:Name="Frame" Background="{StaticResource Canvas}" BorderBrush="{StaticResource Edge}" BorderThickness="1" CornerRadius="20">
+  <Grid>
+   <Grid.RowDefinitions>
+    <RowDefinition x:Name="HeaderRow" Height="50"/>
+    <RowDefinition/>
+   </Grid.RowDefinitions>
+
+   <!-- Minimalist macOS-style Window Header -->
+   <DockPanel Margin="24,0,14,0" Background="Transparent" MouseLeftButtonDown="HeaderDown">
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+     <Button x:Name="Refresh" Style="{StaticResource Icon}" Click="RefreshNow" Content="&#xE72C;" ToolTip="立即刷新"/>
+     <Button x:Name="Pin" Style="{StaticResource Icon}" Click="TogglePin" Content="&#xE718;"/>
+     <Button Style="{StaticResource Icon}" Click="Settings" Content="&#xE713;" ToolTip="设置"/>
+     <Border Width="1" Height="14" Background="#DCDCE2" Margin="7,0"/>
+     <Button Style="{StaticResource Icon}" Click="Minimize" Content="&#xE921;" ToolTip="最小化"/>
+     <Button Style="{StaticResource Icon}" Click="ToTray" Content="&#xE8BB;" ToolTip="关闭到托盘"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <Border Height="24" Width="24" CornerRadius="7" Background="{StaticResource Ink}">
+      <Grid Width="16" Height="16">
+       <Path Data="M2.5,11.5 L7,3.5" Stroke="{StaticResource Lime}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+       <Path Data="M8.5,12.5 L13,4.5" Stroke="{StaticResource Azure}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      </Grid>
+     </Border>
+     <TextBlock x:Name="Product" Style="{StaticResource Heading}" FontSize="14.5" Margin="10,0,14,0"/>
+     <Ellipse x:Name="StatusDot" Width="6" Height="6" Margin="0,0,6,0" VerticalAlignment="Center"/>
+     <TextBlock x:Name="Status" Style="{StaticResource Caption}" FontSize="11.5"/>
+    </StackPanel>
+   </DockPanel>
+
+   <ScrollViewer Grid.Row="1" x:Name="Scroll" Style="{StaticResource OverlayScroll}">
+    <StackPanel x:Name="Body" Margin="24,2,24,20">
+
+     <!-- Calm Strategy Strip -->
+     <Border x:Name="Hero" Style="{StaticResource Card}" Padding="20,12">
+      <DockPanel>
+       <Button x:Name="Saturday" DockPanel.Dock="Right" Margin="16,0,0,0" Height="28" Padding="10,0"
+               Background="{StaticResource Canvas}" BorderBrush="{StaticResource Edge}" BorderThickness="1"
+               FontSize="11.5" FontWeight="Medium" Foreground="{StaticResource InkSoft}" Click="OpenSaturday"/>
+       <Grid DockPanel.Dock="Right" Width="152" VerticalAlignment="Center">
+        <Border x:Name="SplitPill">
+         <StackPanel>
+          <Grid Margin="0,0,0,6">
+           <StackPanel Orientation="Horizontal">
+            <Ellipse Width="5" Height="5" Fill="{StaticResource Gpt}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="GptShare" Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="11"/>
+           </StackPanel>
+           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Ellipse Width="5" Height="5" Fill="{StaticResource Gem}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="GemShare" Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="11"/>
+           </StackPanel>
+          </Grid>
+          <tw:Meter x:Name="RatioBar" Height="4.5" Fill="{StaticResource Gpt}" Track="{StaticResource Gem}"/>
+         </StackPanel>
+        </Border>
+        <StackPanel x:Name="Rhythm">
+         <TextBlock x:Name="Tempo" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,0,0,6"/>
+         <tw:Meter x:Name="TempoBar" Height="4.5"/>
+        </StackPanel>
+       </Grid>
+       <Ellipse x:Name="Signal" Width="7" Height="7" Margin="0,0,12,0" VerticalAlignment="Center"/>
+       <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+        <StackPanel Orientation="Horizontal">
+         <TextBlock x:Name="Headline" Style="{StaticResource Heading}" FontSize="14.5"/>
+         <TextBlock x:Name="Direction" Margin="10,0,0,0" Style="{StaticResource Caption}" FontSize="11.5"/>
+        </StackPanel>
+        <TextBlock x:Name="Reason" Style="{StaticResource Caption}" FontSize="11.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+      </DockPanel>
+     </Border>
+
+     <Popup x:Name="SaturdayMenu" PlacementTarget="{Binding ElementName=Saturday}" Placement="Bottom"
+            StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+      <Border Style="{StaticResource Card}" Margin="8,4,8,12" Padding="5">
+       <StackPanel Width="96">
+        <Button Content="上班" Tag="Full" Click="ChangeSaturday" Foreground="{StaticResource Ink}"/>
+        <Button Content="半天" Tag="Half" Click="ChangeSaturday" Foreground="{StaticResource Ink}"/>
+        <Button Content="休息" Tag="Off" Click="ChangeSaturday" Foreground="{StaticResource Ink}"/>
+       </StackPanel>
+      </Border>
+     </Popup>
+
+     <!-- Symmetric Hero Model Bento Cards -->
+     <Grid Margin="0,14,0,0">
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition/>
+       <ColumnDefinition x:Name="GemColumn"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- GPT Card -->
+      <Border x:Name="GptCard" Style="{StaticResource Card}" Padding="22,18">
+       <Grid>
+        <Grid.RowDefinitions>
+         <RowDefinition Height="Auto"/>
+         <RowDefinition Height="*"/>
+         <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header: Model + Prominent Tier Pill + Quiet Sync Status -->
+        <DockPanel Grid.Row="0" Height="26">
+         <Border x:Name="GptPill" DockPanel.Dock="Right" CornerRadius="10" Padding="9,0" Height="22" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+           <Ellipse x:Name="GptSyncDot" Width="5.5" Height="5.5" Margin="0,0,5,0" VerticalAlignment="Center"/>
+           <TextBlock x:Name="GptSource" VerticalAlignment="Center" FontSize="11" FontWeight="Medium"/>
+          </StackPanel>
+         </Border>
+         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock x:Name="GptHeading" Text="GPT" Style="{StaticResource Heading}" FontSize="18"/>
+          <Border x:Name="GptTierBadge" Style="{StaticResource TierPill}" Margin="9,0,0,0">
+           <TextBlock x:Name="GptTierText" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource InkSoft}"/>
+          </Border>
+         </StackPanel>
+        </DockPanel>
+
+        <!-- Body: Precision Ring + Clean Metric Stack -->
+        <Grid Grid.Row="1" Margin="0,16,0,0">
+         <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition x:Name="MetricsColumn" Width="0"/>
+         </Grid.ColumnDefinitions>
+
+         <Grid x:Name="GptDial" Width="108" Height="108" VerticalAlignment="Center" Margin="0,0,22,0">
+          <tw:RingGauge x:Name="GptRing" Accent="{StaticResource Gpt}" SecondaryAccent="{StaticResource GptSoft}"/>
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+           <TextBlock x:Name="WeekValue" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Center"/>
+           <TextBlock Text="周剩余" Style="{StaticResource Caption}" FontSize="10.5" HorizontalAlignment="Center" Margin="0,1,0,0"/>
+          </StackPanel>
+         </Grid>
+
+         <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <StackPanel x:Name="GptDaily">
+           <TextBlock x:Name="PaceLabel" Text="今日可用预算" Style="{StaticResource Caption}" FontSize="11.5"/>
+           <TextBlock x:Name="PaceValue" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Ink}" Margin="0,2,0,0"/>
+           <tw:Meter x:Name="DayBar" Height="4.5" Margin="0,9,0,6" Fill="{StaticResource Gpt}"/>
+           <TextBlock x:Name="TodayValue" FontSize="11.5" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <ContentControl x:Name="InlineMetrics" HorizontalContentAlignment="Stretch" Focusable="False" Margin="0,12,0,0"/>
+         </StackPanel>
+
+         <Border x:Name="SideMetrics" Grid.Column="2" BorderBrush="{StaticResource Hairline}" BorderThickness="1,0,0,0" Margin="20,6,0,6" Padding="20,0,0,0">
+          <StackPanel x:Name="GptMetrics" VerticalAlignment="Center">
+           <DockPanel x:Name="TokenTile">
+            <TextBlock Text="今日 Token" Style="{StaticResource Caption}" FontSize="11.5" VerticalAlignment="Center"/>
+            <TextBlock x:Name="Tokens" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource Ink}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+           </DockPanel>
+           <StackPanel x:Name="QuickLimit">
+            <DockPanel>
+             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Ellipse Width="6" Height="6" Fill="{StaticResource GptSoft}" Margin="0,0,6,0"/>
+              <TextBlock Text="5h 窗口" Style="{StaticResource Caption}" FontSize="11.5"/>
+             </StackPanel>
+             <TextBlock x:Name="ShortInfo" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+            <tw:Meter x:Name="ShortBar" Height="3.5" Margin="0,6,0,0" Fill="{StaticResource GptSoft}"/>
+           </StackPanel>
+          </StackPanel>
+         </Border>
+        </Grid>
+
+        <!-- Quiet Footer -->
+        <Border Grid.Row="2" BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,10,0,0">
+         <DockPanel>
+          <TextBlock x:Name="PlanName" DockPanel.Dock="Right" Style="{StaticResource Caption}" FontSize="11" Margin="10,0,0,0"/>
+          <TextBlock x:Name="Reset" Style="{StaticResource Caption}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+         </DockPanel>
+        </Border>
+       </Grid>
+      </Border>
+
+      <!-- Gemini Card -->
+      <Border x:Name="GemCard" Grid.Column="1" Margin="7,0,0,0" Style="{StaticResource Card}" Padding="22,18">
+       <Grid>
+        <Grid.RowDefinitions>
+         <RowDefinition Height="Auto"/>
+         <RowDefinition Height="*"/>
+         <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header: Model + Prominent Tier Pill + Quiet Sync/Calibrate Button -->
+        <DockPanel Grid.Row="0" Height="26">
+         <Button x:Name="EditGem" DockPanel.Dock="Right" Click="Calibrate" Padding="9,0" Height="22" FontSize="11" FontWeight="Medium">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+           <Ellipse x:Name="GemSyncDot" Width="5.5" Height="5.5" Margin="0,0,5,0" VerticalAlignment="Center"/>
+           <TextBlock x:Name="GemSource" VerticalAlignment="Center" FontSize="11" FontWeight="Medium"/>
+          </StackPanel>
+         </Button>
+         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="Gemini" Style="{StaticResource Heading}" FontSize="18"/>
+          <Border x:Name="GemTierBadge" Style="{StaticResource TierPill}" Margin="9,0,0,0">
+           <TextBlock x:Name="GemTierText" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource InkSoft}"/>
+          </Border>
+         </StackPanel>
+        </DockPanel>
+
+        <!-- Body: Precision Ring + Clean Metric Stack -->
+        <Grid Grid.Row="1" Margin="0,16,0,0">
+         <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+         </Grid.ColumnDefinitions>
+
+         <Grid x:Name="GemDial" Width="108" Height="108" VerticalAlignment="Center" Margin="0,0,22,0">
+          <tw:RingGauge x:Name="GemRing" Accent="{StaticResource Gem}" SecondaryAccent="{StaticResource GemSoft}"/>
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+           <TextBlock x:Name="GemValue" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Center"/>
+           <TextBlock Text="周剩余" Style="{StaticResource Caption}" FontSize="10.5" HorizontalAlignment="Center" Margin="0,1,0,0"/>
+          </StackPanel>
+         </Grid>
+
+         <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <StackPanel x:Name="GemEmpty">
+           <TextBlock x:Name="EmptyTitle" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+           <TextBlock x:Name="EmptyHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          </StackPanel>
+          <StackPanel x:Name="GemStats">
+           <TextBlock x:Name="GemPaceLabel" Text="今日可用预算" Style="{StaticResource Caption}" FontSize="11.5"/>
+           <TextBlock x:Name="GemPace" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Ink}" Margin="0,2,0,0"/>
+           <tw:Meter x:Name="GemDayBar" Height="4.5" Margin="0,9,0,6" Fill="{StaticResource Gem}"/>
+           <TextBlock x:Name="GemToday" FontSize="11.5" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis"/>
+           <DockPanel Margin="0,12,0,0">
+            <TextBlock x:Name="WaveHint" DockPanel.Dock="Right" Style="{StaticResource Caption}" FontSize="11" Margin="8,0,0,0"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+             <Ellipse x:Name="WaveDot" Width="6" Height="6" Fill="{StaticResource GemSoft}" Margin="0,0,6,0"/>
+             <TextBlock x:Name="WaveValue" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+            </StackPanel>
+           </DockPanel>
+          </StackPanel>
+         </StackPanel>
+        </Grid>
+
+        <!-- Quiet Footer -->
+        <Border x:Name="GemFooter" Grid.Row="2" BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,10,0,0">
+         <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+           <TextBlock x:Name="ThirdParty" Style="{StaticResource Caption}" FontSize="11"/>
+           <TextBlock Text=" · " Style="{StaticResource Caption}" FontSize="11"/>
+           <TextBlock x:Name="Active" Style="{StaticResource Caption}" FontSize="11"/>
+          </StackPanel>
+          <TextBlock x:Name="GemHint" Style="{StaticResource Caption}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+         </DockPanel>
+        </Border>
+       </Grid>
+      </Border>
+     </Grid>
+
+     <tw:CalibrationPanel x:Name="Calibration" Visibility="Collapsed"/>
+
+     <!-- Airy Daily Budget Allocation Card -->
+     <Border Style="{StaticResource Card}" Padding="22,0" Margin="0,14,0,0">
+      <StackPanel>
+       <DockPanel Height="54">
+        <Border x:Name="Tabs" DockPanel.Dock="Right" Style="{StaticResource Segments}">
+         <UniformGrid Columns="3" Width="180">
+          <Button x:Name="DualTab" Style="{StaticResource SegmentBtn}" Click="SelectTab" Content="双核"/>
+          <Button x:Name="GptTab" Style="{StaticResource SegmentBtn}" Click="SelectTab" Content="GPT"/>
+          <Button x:Name="GemTab" Style="{StaticResource SegmentBtn}" Click="SelectTab" Content="Gemini"/>
+         </UniformGrid>
+        </Border>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+         <TextBlock Text="每日预算分配" Style="{StaticResource Heading}"/>
+         <TextBlock x:Name="WorkLabel" Margin="12,0,0,0" Style="{StaticResource Caption}" FontSize="11.5"/>
+        </StackPanel>
+       </DockPanel>
+
+       <Grid x:Name="ColumnHeader" Height="26" Margin="10,0,10,4">
+        <Grid.ColumnDefinitions>
+         <ColumnDefinition x:Name="ColDate" Width="196"/>
+         <ColumnDefinition x:Name="ColHours" Width="122"/>
+         <ColumnDefinition Width="*"/>
+         <ColumnDefinition x:Name="ColGpt" Width="68"/>
+         <ColumnDefinition x:Name="ColGem" Width="68"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Grid.Column="0" Text="日期" Style="{StaticResource Caption}" FontSize="11"/>
+        <TextBlock Grid.Column="1" x:Name="HoursTitle" Text="工时" Style="{StaticResource Caption}" FontSize="11"/>
+        <TextBlock Grid.Column="2" x:Name="BudgetTitle" Text="配额分布" Style="{StaticResource Caption}" FontSize="11" Margin="6,0,0,0"/>
+        <StackPanel Grid.Column="3" x:Name="GptColHeader" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+         <Ellipse Width="6" Height="6" Fill="{StaticResource Gpt}" Margin="0,0,5,0"/>
+         <TextBlock Text="GPT" Style="{StaticResource Caption}" FontSize="11" FontWeight="SemiBold"/>
+        </StackPanel>
+        <StackPanel Grid.Column="4" x:Name="GemColHeader" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+         <Ellipse Width="6" Height="6" Fill="{StaticResource Gem}" Margin="0,0,5,0"/>
+         <TextBlock Text="GEM" Style="{StaticResource Caption}" FontSize="11" FontWeight="SemiBold"/>
+        </StackPanel>
+        <TextBlock Grid.Column="2" Grid.ColumnSpan="3" x:Name="ReplanHint" HorizontalAlignment="Right" FontSize="11" Style="{StaticResource Caption}"/>
+       </Grid>
+
+       <StackPanel x:Name="Rows"/>
+
+       <DockPanel MinHeight="40">
+        <TextBlock x:Name="ResetHint" Style="{StaticResource Caption}" FontSize="11" TextWrapping="Wrap" Margin="10,10,10,12"/>
+       </DockPanel>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+   </ScrollViewer>
+  </Grid>
+ </Border>
+</Window>

@@ -1,0 +1,108 @@
+<Window x:Class="TokenWatch.SettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource Shell}" Title="用量助手设置" Width="540" Height="748"
+ ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+ <Border CornerRadius="20" BorderBrush="{StaticResource Edge}" BorderThickness="1" Background="{StaticResource Canvas}">
+  <Grid Margin="18,0">
+   <Grid.RowDefinitions><RowDefinition Height="46"/><RowDefinition/><RowDefinition Height="52"/></Grid.RowDefinitions>
+   <Grid MouseLeftButtonDown="HeaderDown" Background="Transparent">
+    <StackPanel Orientation="Horizontal">
+     <TextBlock VerticalAlignment="Center" Margin="2,0,9,0" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource Ink}" FontSize="15" Text="&#xE713;"/>
+     <TextBlock Text="偏好设置" Style="{StaticResource Heading}" FontSize="15.5"/>
+    </StackPanel>
+    <Button Style="{StaticResource Icon}" HorizontalAlignment="Right" Click="Cancel" Content="&#xE8BB;" ToolTip="取消"/>
+   </Grid>
+   <ScrollViewer Grid.Row="1" x:Name="Scroll" Style="{StaticResource OverlayScroll}">
+    <StackPanel Margin="2,2,2,6">
+     <Border Style="{StaticResource Card}" Margin="0,0,0,9" Padding="16,10">
+      <StackPanel>
+       <Grid>
+        <TextBlock Text="运行模式" Style="{StaticResource Heading}" FontSize="13.5"/>
+        <Border Style="{StaticResource Segments}" Width="246" HorizontalAlignment="Right">
+         <UniformGrid Columns="3">
+          <RadioButton x:Name="Automatic" Style="{StaticResource ModeChoice}" GroupName="Mode" Content="自动" VerticalContentAlignment="Center"/>
+          <RadioButton x:Name="OnlyGpt" Style="{StaticResource ModeChoice}" GroupName="Mode" Content="仅 GPT" VerticalContentAlignment="Center"/>
+          <RadioButton x:Name="Both" Style="{StaticResource ModeChoice}" GroupName="Mode" Content="双核" VerticalContentAlignment="Center"/>
+         </UniformGrid>
+        </Border>
+       </Grid>
+       <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0" Text="自动模式下，检测到 agy 或已配置 Gemini 时显示双核。"/>
+       <Border Height="1" Margin="0,8" Background="{StaticResource Hairline}"/>
+       <Grid>
+        <StackPanel VerticalAlignment="Center">
+         <TextBlock Text="Gemini 档位标签" Style="{StaticResource Heading}" FontSize="13.5"/>
+         <TextBlock Text="GPT 档位由官方自动识别；此处可标记 Gemini 订阅档位" Style="{StaticResource Caption}" FontSize="11" Margin="0,2,0,0"/>
+        </StackPanel>
+        <ComboBox x:Name="GeminiTierBox" Width="126" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+       </Grid>
+       <Border Height="1" Margin="0,8" Background="{StaticResource Hairline}"/>
+       <CheckBox x:Name="Autostart" Content="登录时自动启动" FontSize="13.5" FontWeight="SemiBold"/>
+      </StackPanel>
+     </Border>
+
+     <Border Style="{StaticResource Card}" Padding="16,10">
+      <Grid>
+       <TextBlock Text="工作时段" Style="{StaticResource Heading}" FontSize="13.5"/>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <ComboBox x:Name="StartHour"/><TextBlock Style="{StaticResource Sub}" Margin="4,0" Text=":"/><ComboBox x:Name="StartMin"/>
+        <TextBlock Style="{StaticResource Sub}" Margin="9,0" Text="至"/>
+        <ComboBox x:Name="EndHour"/><TextBlock Style="{StaticResource Sub}" Margin="4,0" Text=":"/><ComboBox x:Name="EndMin"/>
+       </StackPanel>
+      </Grid>
+     </Border>
+
+     <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,9">
+      <StackPanel>
+       <Grid Margin="0,0,0,7">
+        <TextBlock Text="每日权重" Style="{StaticResource Heading}" FontSize="13.5"/>
+        <TextBlock Text="0 休息 · 1 全天 · 1.5 加量" Style="{StaticResource Caption}" FontSize="11" HorizontalAlignment="Right"/>
+       </Grid>
+       <UniformGrid Columns="3" Margin="0,0,0,6">
+        <Button x:Name="Five" Background="{StaticResource Canvas}" Content="周末双休" Tag="0" Click="Preset"/>
+        <Button x:Name="Half" Background="{StaticResource Canvas}" Content="周六半天" Margin="8,0" Tag="5" Click="Preset"/>
+        <Button x:Name="Full" Background="{StaticResource Canvas}" Content="周六全天" Tag="10" Click="Preset"/>
+       </UniformGrid>
+       <StackPanel x:Name="Weights"/>
+       <DockPanel Margin="0,8,0,0">
+        <Button DockPanel.Dock="Right" x:Name="SmartWeights" Background="{StaticResource Ice}" Foreground="{StaticResource Blue}"
+                Padding="11,5" FontSize="11.5" Content="一键套用智能建议权重" Click="ApplySuggestion"/>
+        <TextBlock x:Name="SmartHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11"/>
+       </DockPanel>
+      </StackPanel>
+     </Border>
+
+     <Border Style="{StaticResource Card}" Padding="16,10">
+      <StackPanel>
+       <Grid>
+        <TextBlock Text="最后工作日富余提醒" FontSize="13.5" Style="{StaticResource Heading}"/>
+        <Button x:Name="TestAlertButton" HorizontalAlignment="Right" Content="测试提醒" Foreground="{StaticResource Blue}" Padding="8,2" FontSize="11.5" Click="TestAlert"/>
+       </Grid>
+       <Grid Margin="0,8,0,0">
+        <StackPanel Orientation="Horizontal">
+         <TextBlock Text="预计剩余 ≥" Style="{StaticResource Sub}" Margin="0,0,7,0"/>
+         <TextBox x:Name="Threshold" Width="54"/>
+         <TextBlock Text="%" Style="{StaticResource Sub}" Margin="5,0"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+         <TextBlock Text="下班前" Style="{StaticResource Sub}" Margin="0,0,7,0"/>
+         <TextBox x:Name="Lead" Width="54"/>
+         <TextBlock Text="小时检查" Style="{StaticResource Sub}" Margin="5,0,0,0"/>
+        </StackPanel>
+       </Grid>
+       <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0" FontSize="11" TextWrapping="Wrap"
+                  Text="按今日用量估算下班余量。若工作时段内重置，提前到重置前检查。"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+   </ScrollViewer>
+
+   <Grid Grid.Row="2">
+    <Button x:Name="OpenData" Click="OpenDirectory" Content="打开数据目录" HorizontalAlignment="Left" Foreground="{StaticResource Blue}" Padding="6,6"/>
+    <TextBlock x:Name="Error" Margin="110,0,0,0" MaxWidth="190" HorizontalAlignment="Left" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource Rose}"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+     <Button Content="取消" Margin="0,0,8,0" Padding="14,7" Click="Cancel" IsCancel="True"/>
+     <Button Content="保存并应用" Foreground="White" Background="{StaticResource Blue}" Padding="18,7" Click="Save" IsDefault="True"/>
+    </StackPanel>
+   </Grid>
+  </Grid>
+ </Border>
+</Window>
